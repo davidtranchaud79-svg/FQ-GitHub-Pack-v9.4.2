@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Fouquet’s Suite — v9.4.2 (PWA)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#5A0D0D">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon"></span><div class="brand-title">Fouquet’s Suite</div></div>
+    <div class="actions">
+      <select id="langSel" aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="it">IT</option></select>
+      <button class="btn ghost" id="btnSettings" title="config">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="home" class="active" data-i18n="accueil">Accueil</button>
+    <button data-tab="pertes" data-i18n="pertes">Pertes</button>
+    <button data-tab="journalier" data-i18n="journalier">Inventaire journalier</button>
+    <button data-tab="mensuel" data-i18n="inventaireMensuel">Inventaire mensuel</button>
+    <button data-tab="recettes" data-i18n="recettes">Recettes</button>
+    <button data-tab="rapports" data-i18n="rapports">Rapports</button>
+  </nav>
+
+  <main id="view">
+    <section id="tab-home" class="tab">
+      <div class="grid kpi">
+        <div class="card"><div class="kpi-title" data-i18n="pertes7j">Pertes 7j</div><div id="kpi-pertes7j" class="kpi-val">0</div></div>
+        <div class="card"><div class="kpi-title" data-i18n="valeurStock">Valeur stock</div><div id="kpi-stock" class="kpi-val">0 €</div></div>
+        <div class="card"><div class="kpi-title" data-i18n="topPerdu">Top perdu</div><div id="kpi-top" class="kpi-val">—</div></div>
+      </div>
+      <div class="grid graphs">
+        <div class="card"><h3 data-i18n="evoPertes7">Évolution pertes 7 jours</h3><canvas id="chartPertes7"></canvas></div>
+        <div class="card"><h3 data-i18n="pertesParZone">Pertes par zone (30j)</h3><canvas id="chartPertesZone"></canvas></div>
+        <div class="card"><h3>Mouvements 7 jours (E/S/P)</h3><canvas id="chartMoves7"></canvas></div>
+        <div class="card"><h3 data-i18n="topPerdus">Top 5 produits perdus</h3><canvas id="chartTopPerdus"></canvas></div>
+      </div>
+    </section>
+
+    <section id="tab-pertes" class="tab" hidden>
+      <div class="card form">
+        <h3 data-i18n="declarerPerte">Déclarer une perte</h3>
+        <div class="form-row"><label data-i18n="produit">Produit</label>
+          <div class="row-inline"><select id="perte_produit"></select><span id="perte_unite_badge" class="badge">—</span></div>
+        </div>
+        <div class="form-row"><label data-i18n="quantite">Quantité</label>
+          <div class="row-inline"><select id="perte_qte_preset"><option>0.5</option><option>1</option><option>2</option><option>5</option></select><input type="number" id="p_qte" min="0" step="0.01" placeholder="Libre"/></div>
+        </div>
+        <div class="form-row"><label data-i18n="motif">Motif</label><select id="p_motif"><option>Périmé</option><option>Erreur prod</option><option>Retour</option><option>Autre</option></select></div>
+        <div class="form-row"><label data-i18n="zone">Zone</label><select id="p_zone"></select></div>
+        <button class="btn gold" id="btnSavePerte" data-i18n="enregistrer">Enregistrer</button>
+      </div>
+    </section>
+
+    <section id="tab-journalier" class="tab" hidden>
+      <div class="card form">
+        <h3 data-i18n="mouvementJournalier">Mouvement journalier</h3>
+        <div class="form-row"><label>Flux</label>
+          <select id="j_flux"><option>ENTREE</option><option>SORTIE</option><option>PERTE</option></select>
+        </div>
+        <div class="form-row"><label data-i18n="produit">Produit</label>
+          <div class="row-inline"><select id="j_produit"></select><span id="j_unite_badge" class="badge">—</span></div>
+        </div>
+        <div class="form-row"><label data-i18n="quantite">Quantité</label>
+          <div class="row-inline"><select id="j_qte_preset"><option>0.5</option><option>1</option><option>2</option><option>5</option></select><input type="number" id="tpl_qte" min="0" step="0.01" placeholder="Libre"/></div>
+        </div>
+        <div class="form-row" id="j_motif_row" hidden><label data-i18n="motif">Motif</label><select id="j_motif"><option>Périmé</option><option>Erreur prod</option><option>Retour</option><option>Autre</option></select></div>
+        <div class="form-row"><label data-i18n="zone">Zone</label><select id="j_zone"></select></div>
+        <button class="btn gold" id="btnTplSave" data-i18n="enregistrer">Enregistrer</button>
+      </div>
+      <div class="card">
+        <h3>Modèles (Templates_Journalier)</h3>
+        <div class="form-row"><label data-i18n="modeleMouvement">Modèle</label><select id="tplSelect"></select></div>
+      </div>
+    </section>
+
+    <section id="tab-mensuel" class="tab" hidden>
+      <div class="card form">
+        <h3 data-i18n="inventaireMensuel">Inventaire Mensuel</h3>
+        <div class="form-row"><label data-i18n="mois">Mois</label><input type="month" id="m_mois"></div>
+        <div class="form-row"><label data-i18n="zone">Zone</label><select id="m_zone"></select></div>
+        <div class="actionsRow"><button class="btn" id="btnGenRap" data-i18n="generer">Générer</button></div>
+        <div id="mensuelList" class="table small"></div>
+      </div>
+    </section>
+
+    <section id="tab-recettes" class="tab" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <select id="r_name"><option value="">— Nom de recette —</option></select>
+          <select id="r_cat"><option value="">— Catégorie —</option></select>
+          <div class="row-inline">
+            <span class="badge">×</span>
+            <select id="r_mult_sel"><option>0.5</option><option>1</option><option>2</option><option>5</option></select>
+            <input id="r_mult" type="number" value="1" step="0.1" title="Multiplicateur libre"/>
+          </div>
+        </div>
+        <div id="r_list" class="recipes"></div>
+      </div>
+      <div class="card" id="r_detail" hidden>
+        <div class="detailHead"><h3 id="r_name_h">—</h3></div>
+        <div id="r_ings" class="table"></div>
+        <div class="actionsRow"><button class="btn gold" id="r_produce" data-i18n="produire">Produire</button></div>
+      </div>
+    </section>
+
+    <section id="tab-rapports" class="tab" hidden>
+      <div class="card">
+        <h3 data-i18n="rapports">Rapports</h3>
+        <p class="muted">Exports PDF/Excel côté backend (Reporting.gs).</p>
+        <div class="form-row"><label data-i18n="mois">Mois</label><input type="month" id="rep_mois"><button class="btn gold" id="rep_pdf" data-i18n="generer">Générer</button></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlgSettings">
+    <form method="dialog">
+      <h3 data-i18n="config">Configuration</h3>
+      <label>API URL</label><input id="cfg_api" placeholder="https://script.google.com/macros/s/.../exec"/>
+      <label>API Key</label><input id="cfg_key" placeholder="Votre clé API"/>
+      <div class="actionsRow"><button class="btn" value="cancel">Fermer</button><button class="btn gold" id="cfg_save" value="ok">Enregistrer</button></div>
+    </form>
+  </dialog>
+
+  <footer class="foot"><span>© Fouquet’s • PWA (v9.4.2)</span></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
